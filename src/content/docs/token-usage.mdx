@@ -246,6 +246,42 @@ The embedded fallback is updated with AgentsView releases, so
 the numbers are as current as your installed version. For
 up-to-the-minute rates, leave `--offline` off.
 
+### Custom Model Pricing
+
+Some agents expose model names that don't appear in LiteLLM or
+the built-in fallback. You can set per-token rates for any model
+in `~/.agentsview/config.toml`:
+
+```toml
+[custom_model_pricing."acme-ultra-2.1"]
+input = 2.0
+output = 8.0
+
+[custom_model_pricing."acme-fast-2.1"]
+input = 0.8
+output = 4.0
+```
+
+Rates are in dollars per million tokens. Optional `cache_creation`
+and `cache_read` fields are also supported:
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `input` | float | yes | Input token rate ($ per M tokens) |
+| `output` | float | yes | Output token rate ($ per M tokens) |
+| `cache_creation` | float | no | Cache creation rate ($ per M) |
+| `cache_read` | float | no | Cache read rate ($ per M) |
+
+Custom rates take highest priority — they override both LiteLLM
+and built-in fallback entries for the same model name.
+
+:::note
+Model names containing a dot (`.`) must be quoted in TOML table
+headers (e.g. `"acme-ultra-2.1"`). Without quotes, TOML interprets
+the dot as nested table hierarchy. Names without dots don't need
+quoting.
+:::
+
 ### Claude Streaming & Codex Token Events
 
 The 0.20.0 cost tracking release also improved how raw token
